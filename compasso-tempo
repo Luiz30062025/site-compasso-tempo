@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compasso e Tempo Musical</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/vexflow/releases/vexflow-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #222;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        main {
+            padding: 20px;
+        }
+        section {
+            background: white;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        video {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 8px;
+        }
+        form input, form textarea, form button {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        footer {
+            background-color: #222;
+            color: white;
+            text-align: center;
+            padding: 10px;
+        }
+        button.quiz {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button.quiz:hover {
+            background-color: #0056b3;
+        }
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Compasso e Tempo Musical</h1>
+        <nav>
+            <a href="#aulas">Aulas</a>
+            <a href="#exercicios">Exercícios</a>
+            <a href="#downloads">Downloads</a>
+            <a href="#contato">Contato</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="aulas">
+            <h2>Aulas</h2>
+            <p>Nesta seção você aprenderá sobre compassos simples, compostos e mistos.</p>
+            <video controls src="video/exemplo.mp4">Seu navegador não suporta vídeo.</video>
+        </section>
+
+        <section id="exercicios">
+            <h2>Exercícios</h2>
+            <button class="quiz" onclick="startQuiz()">Começar Quiz</button>
+            <div id="quiz"></div>
+            <h3>Ditado Rítímico</h3>
+            <button onclick="playRhythm()">Tocar Ritmo</button>
+            <p>Ouça o ritmo e tente reproduzi-lo com palmas ou escrevendo a contagem.</p>
+
+            <h3>Partitura Animada</h3>
+            <div id="partitura"></div>
+        </section>
+
+        <section id="downloads">
+            <h2>Downloads</h2>
+            <p><a href="pdfs/compassos.pdf" download>Baixar exercícios em PDF</a></p>
+        </section>
+
+        <section id="contato">
+            <h2>Contato</h2>
+            <form>
+                <input type="text" placeholder="Seu nome" required>
+                <input type="email" placeholder="Seu email" required>
+                <textarea placeholder="Sua mensagem"></textarea>
+                <button type="submit">Enviar</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 Seu Nome. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        function startQuiz() {
+            const quiz = document.getElementById('quiz');
+            quiz.innerHTML = `
+                <p>Qual é o compasso mais comum na música popular?</p>
+                <button onclick="alert('Correto!')">4/4</button>
+                <button onclick="alert('Incorreto!')">5/8</button>
+                <button onclick="alert('Incorreto!')">6/8</button>
+            `;
+        }
+
+        function playRhythm() {
+            const ritmo = new Howl({
+                src: ['https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg'],
+                sprite: {
+                    compasso1: [0, 300],
+                    compasso2: [600, 300],
+                    compasso3: [1200, 300],
+                    compasso4: [1800, 300]
+                }
+            });
+            ritmo.play('compasso1');
+            setTimeout(() => ritmo.play('compasso2'), 600);
+            setTimeout(() => ritmo.play('compasso3'), 1200);
+            setTimeout(() => ritmo.play('compasso4'), 1800);
+        }
+
+        window.onload = function() {
+            const VF = Vex.Flow;
+            const div = document.getElementById("partitura");
+            const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG);
+
+            renderer.resize(500, 200);
+            const context = renderer.getContext();
+            const stave = new VF.Stave(10, 40, 400);
+            stave.addClef("treble").addTimeSignature("4/4");
+            stave.setContext(context).draw();
+
+            const notes = [
+                new VF.StaveNote({ clef: "treble", keys: ["c/4"], duration: "q" }),
+                new VF.StaveNote({ clef: "treble", keys: ["d/4"], duration: "q" }),
+                new VF.StaveNote({ clef: "treble", keys: ["e/4"], duration: "q" }),
+                new VF.StaveNote({ clef: "treble", keys: ["f/4"], duration: "q" })
+            ];
+
+            const voice = new VF.Voice({ num_beats: 4,  beat_value: 4 });
+            voice.addTickables(notes);
+
+            const formatter = new VF.Formatter().joinVoices([voice]).format([voice], 300);
+            voice.draw(context, stave);
+        };
+    </script>
+</body>
+</html>
